@@ -85,7 +85,8 @@ function UserList(props){
     }
 
     const handleChangeNumberOfEntries = (e) => {
-        setUsersPerPage(e.target.value);
+        setUsersPerPage(Number(e.target.value));
+        setCurrentPage(1);
     }
 
     
