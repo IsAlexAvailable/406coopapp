@@ -13,7 +13,8 @@ export const AuthProvider = ({children}) => {
         const year = now.getFullYear(); 
         const month = now.getMonth() + 1; 
 
-        if (month === 12 || month <= 4) return `${year} - Winter`;
+        if (month === 12) return `${year + 1} - Winter`; // December belongs to next year's winter term
+        if (month <= 4) return `${year} - Winter`;
         if (month <= 6 && month >= 5) return `${year} - Spring`;
         if (month <= 8 && month >= 7) return `${year} - Summer`;
         return `${year} - Fall`;
