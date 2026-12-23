@@ -27,6 +27,7 @@ export const USER_DETAILS = {
     },
     fieldConstraints : {
         lengthStudentId : 9,
+        maxTextLength : 100,
         minPasswordLength : 8,
         maxPasswordLength : 32
     },

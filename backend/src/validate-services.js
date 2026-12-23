@@ -3,7 +3,6 @@ import { HTTPError } from './errors.js';
 
 // TODO: move validation to schemas eventually so you can just call the validation from the schema
 // TODO: create hasStrongPassword validation (low priority)
-// TODO: better name regex (low priority)
 
 /**
  * @function isValidEmail
@@ -58,11 +57,27 @@ function isValidStudentId(studentId) {
  */
 
 function isValidName(name) {
-    const isName = (string) => /^[a-zA-Z][a-zA-Z\-\s']*[a-zA-Z]$/.test(string);
+    // \p{L} is any letter in any language, \p{M} is an accent stored separately from its letter
+    const isName = (string) => /^\p{L}[\p{L}\p{M}\s'’.-]*$/u.test(string);
     if (!isName(name)) {
-        throw new HTTPError("Names must only contain letters, spaces, hyphens, or apostrophes, and must be at least 1 letter", 422);
+        throw new HTTPError("Names must start with a letter and only contain letters, spaces, hyphens, periods, or apostrophes", 422);
     }
-    return isName(name);
+    return true;
+}
+
+/**
+ * @function isValidText
+ * @description Validates short free text such as a company, job title, or location
+ * @param {String} text
+ * @returns {boolean} True if the text has at least one letter or number and is not too long
+ */
+
+function isValidText(text) {
+    const maxLength = USER_DETAILS.fieldConstraints.maxTextLength;
+    if (typeof text !== "string" || text.length > maxLength || !/[\p{L}\p{N}]/u.test(text)) {
+        throw new HTTPError(`Company, job title, and location must contain a letter or number and be at most ${maxLength} characters`, 422);
+    }
+    return true;
 }
 
 /**
@@ -126,12 +141,12 @@ export function isValidCoordinator({email, password, firstName, lastName}) {
  */
 
 export function isValidSupervisor({email, password, company, location, jobTitle, firstName, lastName}) {
-    if (!isValidUser(email, password, firstName, lastName) || !isValidName(company)) { return false; }
+    if (!isValidUser(email, password, firstName, lastName) || !isValidText(company)) { return false; }
 
     // ensures all optionals are valid
     const hasValidOptionals = [
-        isValidOptional(location, isValidName),
-        isValidOptional(jobTitle, isValidName)
+        isValidOptional(location, isValidText),
+        isValidOptional(jobTitle, isValidText)
     ].every(optional => optional);
 
     return hasValidOptionals;
