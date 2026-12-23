@@ -59,7 +59,7 @@ function App() {
 
     const getAllApplicants = async (search = "", params = "", order="asc") => {
       try {
-        const response = await api.get(`${API_URL}/user/list?role=student&isApplicant=true&searchStr=${search}&sortBy=${params}&order=${order}` 
+        const response = await api.get(`${API_URL}/user/list?role=student&isApplicant=true&searchStr=${encodeURIComponent(search)}&sortBy=${params}&order=${order}` 
         );
         setApplicants(response.data);
       } catch (error) {
@@ -71,7 +71,7 @@ function App() {
 
     const getAllStudents = async (search = "", params = "", order="asc") => {
       try {
-        const response = await api.get(`${API_URL}/user/list?role=student&isApplicant=false&searchStr=${search}&sortBy=${params}&order=${order}`);
+        const response = await api.get(`${API_URL}/user/list?role=student&isApplicant=false&searchStr=${encodeURIComponent(search)}&sortBy=${params}&order=${order}`);
         setStudents(response.data)
       } catch (error) {
         console.error('Failed to get users:', error);
@@ -82,7 +82,7 @@ function App() {
 
     const getAllSupervisors = async (search = "", params = "", order="asc") => {
       try {
-        const response = await api.get(`${API_URL}/user/list?role=supervisor&searchStr=${search}&sortBy=${params}&order=${order}`);
+        const response = await api.get(`${API_URL}/user/list?role=supervisor&searchStr=${encodeURIComponent(search)}&sortBy=${params}&order=${order}`);
         setSupervisors(response.data);
       } catch (error) {
         console.error('Failed to get users:', error);

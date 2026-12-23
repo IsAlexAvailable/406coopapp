@@ -228,7 +228,9 @@ function getFilterQuery(searchStr, exactFilters, fuzzyFilterKeys) {
 
     if (hasSearch && fuzzyFilterKeys.length > 0) {
         // create a regex for the search string set to ignore case
-        const searchRegex = new RegExp(searchStr.trim(), "i");
+        // special characters are escaped so they are matched as plain text
+        const escapedSearch = searchStr.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const searchRegex = new RegExp(escapedSearch, "i");
 
         query.$or = fuzzyFilterKeys.map((key) => {
             return { [key]: searchRegex }
