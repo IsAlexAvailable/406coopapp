@@ -13,7 +13,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 function StudentHomepage() {
     const [isPinned, setIsPinned] = useState(false);
     const navigate = useNavigate();
-    const { userData } = useAuth();
+    const { userData, setUserData } = useAuth();
     const { currentTerm } = useAuth(); 
     const isSidebarVisible = isPinned;
 
@@ -71,6 +71,7 @@ function StudentHomepage() {
         if (option === 'student-logout-sidebar') {
             const response = await logOut(); 
             if (response.status == 200 || response) {
+                setUserData(null);
                 navigate('/login');
                 console.log('Log out successful')
             }

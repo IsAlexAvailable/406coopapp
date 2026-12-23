@@ -13,7 +13,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 function SupervisorHomepage() {
     const [isPinned, setIsPinned] = useState(false);
     const navigate = useNavigate();
-    const { userData } = useAuth();
+    const { userData, setUserData } = useAuth();
     const { currentTerm } = useAuth(); 
     const isSidebarVisible = isPinned;
 
@@ -55,6 +55,7 @@ function SupervisorHomepage() {
         if (option === 'supervisor-logout-sidebar') {
             const response = await logOut(); 
             if (response.status == 200 || response) {
+                setUserData(null);
                 navigate('/login');
                 console.log('Log out successful');
             }

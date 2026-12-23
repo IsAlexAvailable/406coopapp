@@ -13,7 +13,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 function CoordinatorHomepage() {
     const [isPinned, setIsPinned] = useState(false);
     const navigate = useNavigate();
-    const { userData } = useAuth();
+    const { userData, setUserData } = useAuth();
     const isSidebarVisible = isPinned;
 
     let totalStudents = userData?.totalStudents;
@@ -56,6 +56,7 @@ function CoordinatorHomepage() {
         if (option === 'coordinator-logout-sidebar') {
             const response = await logOut();
             if (response.status == 200 || response) {
+                setUserData(null);
                 navigate('/login');
                 console.log('Log out successful');
             }
