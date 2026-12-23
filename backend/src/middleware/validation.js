@@ -3,6 +3,7 @@ import { USER_DETAILS } from "../constants.js";
 import { isValidLogin } from "../validate-services.js";
 import { VALIDATE_OPERATIONS } from "../auth-services.js";
 import { getUserByEmail, getUserByEmailAllRoles } from "../routes/user.js";
+import bcrypt from "bcryptjs";
 
 export async function validateLogin(req, res, next) {
     const {email, password, role } = req.body;
@@ -14,7 +15,8 @@ export async function validateLogin(req, res, next) {
 
         if (!user) { throw new HTTPError("Could not find a user", 404); }
 
-        if (user.password !== password) { throw new HTTPError("Login information does not match", 422); }
+        const isMatch = await bcrypt.compare(password, user.password); 
+        if (!isMatch) { throw new HTTPError("Login information does not match", 422); }
 
         // user is valid, can safely update the user field in req for further use
         req.user = user;

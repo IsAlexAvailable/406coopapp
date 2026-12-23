@@ -10,7 +10,8 @@ import Student from '../models/Student.js';
 import Coordinator from '../models/Coordinator.js';
 import Supervisor from '../models/Supervisor.js';
 import { getModelByRole } from './user.js';
-import { HTTPError } from '../errors.js'
+import { HTTPError } from '../errors.js';
+import bcrypt from 'bcryptjs'; 
 
 export const authRouter = express.Router();
 
@@ -201,7 +202,8 @@ authRouter.post('/register', sanitizeRegister, validateRegister, async (req, res
     try {
         if (role === 'student') {
             const { firstName, lastName, email, password, studentId } = req.body;
-            const newStudent = new Student({ role, firstName, lastName, email, password, studentId });
+            const hashedPassword = await bcrypt.hash(password, 10); 
+            const newStudent = new Student({ role, firstName, lastName, email, password:hashedPassword, studentId });
             const saveStudent = await newStudent.save();
             if (!saveStudent) { throw new HTTPError("Duplicate student", 422); }
             return res.status(201).json({ message: "Student saved!" }); //message and data can be removed at a later time if not being used.
@@ -209,7 +211,8 @@ authRouter.post('/register', sanitizeRegister, validateRegister, async (req, res
 
         if (role === 'supervisor') {
             const { firstName, lastName, email, password, company, jobTitle, location } = req.body;
-            const newSupervisor = new Supervisor({ role, firstName, lastName, email, password, company, jobTitle, location });
+            const hashedPassword = await bcrypt.hash(password, 10); 
+            const newSupervisor = new Supervisor({ role, firstName, lastName, email, password:hashedPassword, company, jobTitle, location });
             await newSupervisor.save();
             return res.status(201).json({ message: "Supervisor saved!" }); //message and data can be removed at a later time.
         }

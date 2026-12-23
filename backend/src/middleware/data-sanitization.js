@@ -1,6 +1,7 @@
 import { HTTPError } from "../errors.js";
 import { CLEANING, REGISTRATION_FIELDS } from "../constants.js";
 
+
 /**
  * @function sanitize
  * @description Checks if the request body contains required fields and normalizes fields given by options

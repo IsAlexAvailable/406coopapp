@@ -11,6 +11,7 @@ import Reflection from '../models/Reflection.js';
 import { UserListItemResponse } from '../response-classes/UserListItemResponse.js';
 import { UserResponse } from '../response-classes/UserResponse.js';
 import { HTTPError } from '../errors.js'
+import bcrypt from 'bcryptjs';
 
 export const userRouter = express.Router();
 
@@ -323,11 +324,10 @@ userRouter.patch('/:role/:userId', authenticateToken, validateUserUpdate, async 
 
         const Model = getModelByRole(role);
 
-        
+        if (req.update.password) { req.update.password = await bcrypt.hash(req.update.password, 10); }
 
         const updatedInfo = await Model.findByIdAndUpdate(
             userId,
-
             req.update,
             {
                 new: true,
@@ -526,7 +526,7 @@ userRouter.delete('/:role', authenticateToken, validatePermissions, async(req, r
             throw new HTTPError("User has already been deleted or does not exist.", 404);
         }
 
-        return res.status(200).json({message: "User deleted successfully!", deletedUser: user});
+        return res.status(200).json({message: "User deleted successfully!"});
     } catch(error){
         next(error);
     }
