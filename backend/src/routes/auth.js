@@ -1,7 +1,7 @@
 import { validateLogin, validateLogout, validateRegister } from '../middleware/validation.js';
 import express from 'express';
 import { generateAccessToken, generateRefreshToken } from '../server.js';
-import { getGlobalStats, getStudentStats } from '../database-services.js';
+import { getGlobalStats } from '../database-services.js';
 import { TOKEN_OPTIONS } from '../constants.js';
 import jwt from 'jsonwebtoken';
 import { sanitizeRegister, sanitizeLogin } from '../middleware/data-sanitization.js';
@@ -74,26 +74,30 @@ export const authRouter = express.Router();
  *         description: Internal server error
  */
 
-authRouter.post('/login', sanitizeLogin, validateLogin, (req, res, next) => {
-    const user = req.user;
+authRouter.post('/login', sanitizeLogin, validateLogin, async (req, res, next) => {
+    try {
+        const user = req.user;
 
-    const rememberMe = req.body.rememberMe;
-    const stats = getStudentStats();
-    const safeUser = UserLoginResponse.createUserLoginResponse(user, stats);
+        const rememberMe = req.body.rememberMe;
+        const stats = await getGlobalStats();
+        const safeUser = UserLoginResponse.createUserLoginResponse(user, stats);
 
-    const accessToken = generateAccessToken(user.id, user.role);
-    const refreshToken = generateRefreshToken(user.id, user.role, rememberMe);
+        const accessToken = generateAccessToken(user.id, user.role);
+        const refreshToken = generateRefreshToken(user.id, user.role, rememberMe);
 
-    const cookieOptions = { ...TOKEN_OPTIONS.refreshCookie };
-    if (rememberMe) { cookieOptions.maxAge = TOKEN_OPTIONS.sev_day_milli; }
+        const cookieOptions = { ...TOKEN_OPTIONS.refreshCookie };
+        if (rememberMe) { cookieOptions.maxAge = TOKEN_OPTIONS.sev_day_milli; }
 
-    res.cookie("refreshToken", refreshToken, cookieOptions)
+        res.cookie("refreshToken", refreshToken, cookieOptions)
 
-    // send back a valid access token and a "safe" version of user's details
-    return res.status(200).json({
-        accessToken: accessToken,
-        user: safeUser
-    });
+        // send back a valid access token and a "safe" version of user's details
+        return res.status(200).json({
+            accessToken: accessToken,
+            user: safeUser
+        });
+    } catch (error) {
+        next(error);
+    }
 });
 
 /**
@@ -308,7 +312,7 @@ authRouter.post('/refresh-token', async (req, res, next) => {
 
         const accessToken = generateAccessToken(userId, user.role);
 
-        const stats = getGlobalStats();
+        const stats = await getGlobalStats();
         const safeUser = UserLoginResponse.createUserLoginResponse(user, stats);
 
         return res.status(201).json({

@@ -13,7 +13,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 function CoordinatorHomepage() {
     const [isPinned, setIsPinned] = useState(false);
     const navigate = useNavigate();
-    const { userData, setUserData } = useAuth();
+    const { userData, setUserData, currentTerm } = useAuth();
     const isSidebarVisible = isPinned;
 
     let totalStudents = userData?.totalStudents;
@@ -22,7 +22,6 @@ function CoordinatorHomepage() {
     let totalSeeking = userData?.totalSeeking;
     let totalInterviewing = userData?.totalInterviewing;
     let totalPlaced = userData?.totalPlaced;
-    let currentTerm = userData?.currentTerm;
 
     const handleClick = async (e) => {
         const option = e.currentTarget.name;

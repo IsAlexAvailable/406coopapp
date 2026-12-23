@@ -1,19 +1,31 @@
 import Student from "./models/Student.js";
 
-export let tempStats = {
-    currentTerm : "winter 2026",
-    newPostings : 12,
-    openPostings : 144,
-    totalStudents : 501,
-    totalActive : 48,
-    totalPendingApproval : 22,
-    totalSeeking : 91,
-    totalInterviewing: 5,
-    totalPlaced: 22 
-}
+/**
+ * @function getGlobalStats
+ * @description Counts the students in each stage of the co-op program
+ * @returns {Object} The totals shown on the homepages
+ */
 
-export function getGlobalStats() { //return all global stats: current term, total students, total active, 
-    return tempStats;
+export async function getGlobalStats() {
+    const [totalStudents, totalActive, totalPendingApproval, totalSeeking, totalInterviewing, totalPlaced] = await Promise.all([
+        Student.countDocuments(),
+        Student.countDocuments({ isApplicant: false }),
+        Student.countDocuments({ isApplicant: true, status: { $ne: "rejected" } }),
+        Student.countDocuments({ isApplicant: false, status: { $in: ["accepted", "searching"] } }),
+        Student.countDocuments({ isApplicant: false, status: "interviewing" }),
+        Student.countDocuments({ isApplicant: false, status: "placed" })
+    ]);
+
+    return {
+        newPostings: 0,     // job postings are not implemented yet
+        openPostings: 0,
+        totalStudents,
+        totalActive,
+        totalPendingApproval,
+        totalSeeking,
+        totalInterviewing,
+        totalPlaced
+    };
 }
 
 export async function getStudentStats(){ //Make this multi-functional for all Users.
