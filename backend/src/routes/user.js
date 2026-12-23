@@ -166,7 +166,6 @@ userRouter.get('/list', authenticateToken, validateListRequest, async (req, res,
                 sanitizedUser.progressForms = progressForms;
                 sanitizedUser.reflections = reflections;
             }
-            
             return sanitizedUser;
         });
 

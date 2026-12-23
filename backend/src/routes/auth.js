@@ -291,7 +291,15 @@ authRouter.post('/refresh-token', async (req, res, next) => {
 
         if (!refreshToken) { throw new HTTPError("Session expired", 401); }
 
-        const { userId, role } = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+        let payload; 
+
+        try {
+            payload = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+        } catch (err) {
+            throw new HTTPError("Session Expired", 401); 
+        }
+
+        const { userId, role } = payload; 
 
         const Model = getModelByRole(role);
         const user = await Model.findById(userId);

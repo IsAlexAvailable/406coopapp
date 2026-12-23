@@ -143,9 +143,12 @@ export function authenticateToken(req, res, next) {
 
         if (!token) { throw new HTTPError("Bearer token not found", 401); }
         
-        const decodedPayload = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-
-        req.user = decodedPayload;
+        try{ 
+            const decodedPayload = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+            req.user = decodedPayload;
+        } catch (err) {
+            throw new HTTPError("Invalid token", 401);
+        }
         next();
     } catch(error) {
         next(error);
