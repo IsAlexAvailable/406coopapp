@@ -42,16 +42,11 @@ function App() {
         setUserData(response.data.user);
 
         if (response.status == 200 || response) { 
-          console.log("User authenticated, forwarding to homepage");
-
-          if (response.data.user.role === "student") 
-              navigate("/student");
-        
-          if (response.data.user.role === "supervisor") 
-              navigate("/supervisor");
-
-          if (response.data.user.role === "coordinator") 
-              navigate("/coordinator");
+          // only leave pages meant for logged-out users, otherwise stay on the current page
+          const publicPages = ["/", "/login", "/roles", "/student/register", "/supervisor/register"];
+          if (publicPages.includes(window.location.pathname)) {
+              navigate(`/${response.data.user.role}`);
+          }
         }
       } catch (error) {
         console.error("No valid refresh token found: ", error);
