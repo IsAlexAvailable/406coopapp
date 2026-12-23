@@ -96,6 +96,11 @@ export function validateUserUpdate(req, res, next) {
             if (reqFieldsVal !== null) { fieldsToUpdate[field] = reqFieldsVal; }
         });
 
+        const allowedStatuses = { student: USER_DETAILS.studentStatuses, supervisor: USER_DETAILS.supervisorStatuses };
+        if (fieldsToUpdate.status !== undefined && !allowedStatuses[role]?.includes(fieldsToUpdate.status)) {
+            throw new HTTPError("Invalid status", 422);
+        }
+
         req.update = fieldsToUpdate;
         next();
     } catch(error) { 

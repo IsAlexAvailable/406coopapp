@@ -8,7 +8,7 @@ export const USER_DETAILS = {
         coordinator : "coordinator",
         admin : "admin"
     },
-    studentStatuses : ["applying", "applied", "offered", "rejected", "waitlisted", "probation", "searching", "placed"],
+    studentStatuses : ["applied", "accepted", "rejected", "searching", "interviewing", "placed"],
     supervisorStatuses : ["active", "inactive"],
     fuzzyFilters : {
         student : [...BASE_FUZZY, "studentId"],

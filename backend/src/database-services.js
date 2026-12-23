@@ -10,7 +10,7 @@ export async function getGlobalStats() {
     const [totalStudents, totalActive, totalPendingApproval, totalSeeking, totalInterviewing, totalPlaced] = await Promise.all([
         Student.countDocuments(),
         Student.countDocuments({ isApplicant: false }),
-        Student.countDocuments({ isApplicant: true, status: { $ne: "rejected" } }),
+        Student.countDocuments({ isApplicant: true, status: "applied" }),,
         Student.countDocuments({ isApplicant: false, status: { $in: ["accepted", "searching"] } }),
         Student.countDocuments({ isApplicant: false, status: "interviewing" }),
         Student.countDocuments({ isApplicant: false, status: "placed" })

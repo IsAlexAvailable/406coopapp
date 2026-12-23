@@ -59,13 +59,10 @@ function StudentHomepage() {
         }
 
         if (option === 'student-status' || option === 'student-status-sidebar') {
-            if(status){
-                navigate(`/applicant/application-status/${status}`)
-            } 
-            else{
-                navigate(`/applicant/application-status/under-review`)
-            }
-            
+            if (!status) navigate('/student/apply'); 
+            else if (status === 'applied') navigate('/applicant/application-status/under-review');
+            else if (status === 'rejected') navigate('/applicant/application-status/rejected');
+            else navigate('/applicant/application-status/accepted');
         }
 
         if (option === 'student-logout-sidebar') {

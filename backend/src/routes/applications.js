@@ -65,6 +65,11 @@ applicationsRouter.post('/submit', authenticateToken, async(req, res, next) => {
         const newApplication = new Application({ ...req.body, assignedStudent: studentUser._id });
         await newApplication.save();
 
+        if (studentUser.isApplicant) {
+            studentUser.status = "applied"; 
+            await studentUser.save(); 
+        }
+
         return res.status(201).json({ 
             message: "Application submitted successfully", 
             applicationId: newApplication.id

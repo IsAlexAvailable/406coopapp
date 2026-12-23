@@ -5,8 +5,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { applicationSubmit, updateApplication, getID } from '../../services/formServices';
 import ReturnButton from '../../assets/returnButton.svg'
+import { useAuth } from '../../context/authContext';    
 
 function Application() {
+    const { userData, setUserData } = useAuth();  
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [schoolEmail, setSchoolEmail] = useState('');
@@ -64,6 +66,7 @@ function Application() {
             if (response?.status == 201 || response?.status === 200){
                 if (response.status === 201) {
                     console.log("Application submitted successfully: ", response.data);
+                    setUserData({ ...userData, status: 'applied' });   
                     navigate('/applicant/thank-you-page'); 
                 } 
 
