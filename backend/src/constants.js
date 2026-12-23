@@ -37,7 +37,6 @@ export const REGISTRATION_FIELDS = {
     required : {
         general : ["role", "firstName", "lastName", "email", "password", "passwordAgain"],
         student : ["studentId"],
-        coordinator : [],
         supervisor : ["company"]
     },
     optional : {

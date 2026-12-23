@@ -88,7 +88,7 @@ export function sanitizeRegister(req, res, next) {
     const { role } = req.body;
     try {
         if (!role || !reqRegister[role]) {
-            throw new HTTPError("Missing required field: role", 422);
+            throw new HTTPError("Role is missing or cannot be registered", 422);
         }
 
         const required = [...reqRegister.general, ...reqRegister[role]];

@@ -200,19 +200,16 @@ authRouter.post('/register', sanitizeRegister, validateRegister, async (req, res
 
     try {
         if (role === 'student') {
-            const newStudent = new Student(req.body);
+            const { firstName, lastName, email, password, studentId } = req.body;
+            const newStudent = new Student({ role, firstName, lastName, email, password, studentId });
             const saveStudent = await newStudent.save();
             if (!saveStudent) { throw new HTTPError("Duplicate student", 422); }
             return res.status(201).json({ message: "Student saved!" }); //message and data can be removed at a later time if not being used.
         }
 
-        if (role === 'coordinator') {
-            const newCoordinator = new Coordinator(req.body);
-            await newCoordinator.save();
-            return res.status(201).json({ message: "Coordinator saved!" }); //message and data can be removed at a later time.
-        }
         if (role === 'supervisor') {
-            const newSupervisor = new Supervisor(req.body);
+            const { firstName, lastName, email, password, company, jobTitle, location } = req.body;
+            const newSupervisor = new Supervisor({ role, firstName, lastName, email, password, company, jobTitle, location });
             await newSupervisor.save();
             return res.status(201).json({ message: "Supervisor saved!" }); //message and data can be removed at a later time.
         }

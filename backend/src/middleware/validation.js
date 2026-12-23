@@ -62,9 +62,9 @@ const allowedUpdates = {
     adminOther: [...studentFields, ...supervisorFields, "isApplicant", "status", "support"]
 }
 
-function isValidCaller(callerRole, userRole) {
-    if (callerRole === USER_DETAILS.roles.coordinator || callerRole.role === USER_DETAILS.roles.admin) { return true; }
-    return callerRole === userRole;
+function isValidCaller(caller, targetId) {
+    if (caller.role === USER_DETAILS.roles.coordinator || caller.role === USER_DETAILS.roles.admin) { return true; }
+    return caller.userId === targetId;
 }
 
 export function validateUserUpdate(req, res, next) {
@@ -77,7 +77,7 @@ export function validateUserUpdate(req, res, next) {
 
     let roleScope = callingUserRole;
     try {
-        if (!isValidCaller(callingUserRole, role)) { throw new HTTPError("Missing permissions to update user", 403); }
+        if (!isValidCaller(callingUser, userId)) { throw new HTTPError("Missing permissions to update user", 403); }
 
         if (callingUserRole !== role) {
             if (callingUserRole === "coordinator") {
